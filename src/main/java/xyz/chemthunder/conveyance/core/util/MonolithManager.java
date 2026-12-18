@@ -5,8 +5,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
-import net.minecraft.server.level.ServerEntity;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -38,9 +36,32 @@ public class MonolithManager {
 
     public void tick(Level level) {
         if (!this.deliveries.isEmpty()) {
+//            List<Delivery> queue = new ArrayList<>();
+//
+//            for (Delivery delivery : this.deliveries) {
+//                if (delivery.progress <= 0) {
+//                    queue.add(delivery);
+//                }
+//            }
+//
+//            LOGGER.info("Removed: {}", queue);
+//
+//            this.deliveries.removeAll(queue);
+
+            List<Delivery> queue = new ArrayList<>();
+
             for (Delivery delivery : this.deliveries) {
-                delivery.tick(level, this);
+                if (delivery.progress > 0) {
+                    delivery.progress--;
+                    if (delivery.progress <= 0) {
+                        delivery.deploy(level);
+
+                        queue.add(delivery);
+                    }
+                }
             }
+
+            this.deliveries.removeAll(queue);
         }
     }
 
@@ -68,7 +89,7 @@ public class MonolithManager {
 
         public final ItemStack cargo;
 
-        public int progress = 0;
+        public int progress;
 
         public Delivery(BlockPos start, BlockPos end, ItemStack cargo) {
             this.start = start;
@@ -84,8 +105,6 @@ public class MonolithManager {
                 this.progress--;
                 if (this.progress == 0) {
                     this.deploy(level);
-
-                    manager.deliveries.remove(this);
                 }
             }
         }
@@ -123,3 +142,5 @@ public class MonolithManager {
         }
     }
 }
+
+

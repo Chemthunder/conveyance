@@ -2,6 +2,9 @@ package xyz.chemthunder.conveyance.core.event;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.PostChain;
+import net.minecraft.client.renderer.PostChainConfig;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerLinks;
@@ -41,7 +44,10 @@ public abstract class ManagerLifecycleEvents {
 
             try {
                 monolithManager.tick(level);
-            } catch (Exception _) {} // fuck you java
+            } catch (Exception e) {
+                Conveyance.LOGGER.error(e.getMessage());
+                e.printStackTrace();
+            } // fuck you java
         }
     }
 }

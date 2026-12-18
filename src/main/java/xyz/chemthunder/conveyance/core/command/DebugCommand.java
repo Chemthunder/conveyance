@@ -33,13 +33,11 @@ public abstract class DebugCommand {
                                                 BlockPos end = BlockPosArgument.getBlockPos(context, "end");
 
                                                 if (!serverPlayer.getMainHandItem().isEmpty()) {
-                                                    ItemStack stack = serverPlayer.getMainHandItem();
+                                                    ItemStack splitStack = serverPlayer.getMainHandItem().split(1);
 
                                                     MonolithManager monolithManager = MonolithManager.get(context.getSource().getLevel());
 
-                                                    monolithManager.stageDelivery(start, end, stack);
-//
-//                                                    stack.shrink(1);
+                                                    monolithManager.stageDelivery(start, end, splitStack);
                                                 }
                                             }
                                             return Command.SINGLE_SUCCESS;
@@ -61,3 +59,4 @@ public abstract class DebugCommand {
         return FabricLoader.getInstance().isDevelopmentEnvironment();
     }
 }
+
