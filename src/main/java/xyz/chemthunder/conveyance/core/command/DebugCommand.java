@@ -10,7 +10,7 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import xyz.chemthunder.conveyance.core.cca.level.LevelHandler;
+import xyz.chemthunder.conveyance.core.util.MonolithManager;
 
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
@@ -21,7 +21,7 @@ import static net.minecraft.commands.Commands.literal;
 @SuppressWarnings("unused")
 public abstract class DebugCommand {
     public static void load(CommandDispatcher<CommandSourceStack> disp, CommandBuildContext ctx, Commands.CommandSelection sel) {
-        disp.register(literal("convoy").requires(DebugCommand::loads)
+        disp.register(literal("conveyance").requires(DebugCommand::loads)
                 .then(literal("stage")
                         .then(argument("start", BlockPosArgument.blockPos())
                                 .then(argument("end", BlockPosArgument.blockPos())
@@ -35,11 +35,11 @@ public abstract class DebugCommand {
                                                 if (!serverPlayer.getMainHandItem().isEmpty()) {
                                                     ItemStack stack = serverPlayer.getMainHandItem();
 
-                                                    LevelHandler handler = LevelHandler.unload(context);
+                                                    MonolithManager monolithManager = MonolithManager.get(context.getSource().getLevel());
 
-                                                    handler.stageDelivery(start, end, stack);
-
-                                                    stack.shrink(1);
+                                                    monolithManager.stageDelivery(start, end, stack);
+//
+//                                                    stack.shrink(1);
                                                 }
                                             }
                                             return Command.SINGLE_SUCCESS;
@@ -47,13 +47,13 @@ public abstract class DebugCommand {
                                 )
                         )
                 )
-                .then(literal("clear")
-                        .executes(context -> {
-                            LevelHandler handler = LevelHandler.unload(context);
-                            handler.clearDeliveries();
-                            return Command.SINGLE_SUCCESS;
-                        })
-                )
+//                .then(literal("clear")
+//                        .executes(context -> {
+//                            LevelHandler handler = LevelHandler.unload(context);
+//                            handler.clearDeliveries();
+//                            return Command.SINGLE_SUCCESS;
+//                        })
+//                )
         );
     }
 
